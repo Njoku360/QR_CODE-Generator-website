@@ -8,9 +8,9 @@
   },
   "dependencies": {
     "geoip-lite": "^2.0.3",
+    "pg": "^8.13.0",
     "qrcode": "^1.5.4",
     "sharp": "^0.35.3",
-    "sqlite3": "^6.0.1",
     "uuid": "^14.0.2"
   },
   "devDependencies": {
