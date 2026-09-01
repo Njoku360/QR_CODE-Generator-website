@@ -1,0 +1,16 @@
+{
+  "scripts": {
+    "dev": "node server/server.js",
+    "build:css": "npx @tailwindcss/cli -i ./public_files/css/input.css -o ./public_files/css/style.css",
+    "watch:css": "npx @tailwindcss/cli -i ./public_files/css/input.css -o ./public_files/css/style.css --watch"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.3",
+    "nodemon": "^3.1.14",
+    "tailwindcss": "^4.3.3"
+  }
+}
