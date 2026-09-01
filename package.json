@@ -5,8 +5,11 @@
     "watch:css": "npx @tailwindcss/cli -i ./public_files/css/input.css -o ./public_files/css/style.css --watch"
   },
   "dependencies": {
+    "geoip-lite": "^2.0.3",
     "qrcode": "^1.5.4",
-    "sharp": "^0.35.3"
+    "sharp": "^0.35.3",
+    "sqlite3": "^6.0.1",
+    "uuid": "^14.0.2"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.3",

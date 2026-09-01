@@ -2,6 +2,7 @@ const http = require('http')
 const fs = require('fs')
 const path = require('path')
 const {handleGenerate} = require('./routes')
+const {handleTrackScan, handleTrackRedirect, handleGetAnalytics, handleGetAllQRCodes, handleGetScans} = require('./tracking-handler')
 
 const PORT = 3000
 
@@ -17,18 +18,50 @@ const server = http.createServer((req, res) => {
             try {
                 data = JSON.parse(body)
                 console.log(data)
-                // const qrCodeData = handleGenerate(data, res)
-                // res.writeHead(200, {'Content-Type': 'application/json'})
-                // res.end(JSON.stringify({ qrCode: qrCodeData }))
             } catch (error) {
                 res.writeHead(400, {'Content-Type': 'application/json'})
                 res.end(JSON.stringify({ error: 'Invalid JSON data' }))
+                return
             }
 
-            // handleGenerate sends the response itself.
             return await handleGenerate(data, res)
         })
         return
+    }
+
+    // Redirect-based QR tracking
+    const redirectMatch = req.url.match(/^\/track\/([a-f0-9-]+)(?:\?.*)?$/)
+    if (redirectMatch) {
+        const qrId = redirectMatch[1]
+        const url = new URL(req.url, `http://${req.headers.host || 'localhost:3000'}`)
+        const targetUrl = url.searchParams.get('target') || ''
+        return handleTrackRedirect(req, res, qrId, targetUrl)
+    }
+
+    // Track QR code scan
+    const trackMatch = req.url.match(/^\/api\/track\/([a-f0-9-]+)$/)
+    if (trackMatch) {
+        const qrId = trackMatch[1]
+        return handleTrackScan(req, res, qrId)
+    }
+
+    // Get analytics for specific QR code
+    const analyticsMatch = req.url.match(/^\/api\/analytics\/([a-f0-9-]+)$/)
+    if (analyticsMatch) {
+        const qrId = analyticsMatch[1]
+        return handleGetAnalytics(req, res, qrId)
+    }
+
+    // Get all QR codes
+    if (req.url === '/api/qr-codes' && req.method === 'GET') {
+        return handleGetAllQRCodes(req, res)
+    }
+
+    // Get scans for a specific QR code
+    const scansMatch = req.url.match(/^\/api\/scans\/([a-f0-9-]+)/)
+    if (scansMatch) {
+        const qrId = scansMatch[1]
+        return handleGetScans(req, res, qrId)
     }
 
     // Serve static files (HTML, CSS, JS)

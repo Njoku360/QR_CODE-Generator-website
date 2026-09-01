@@ -1,9 +1,37 @@
 const {generateQR} = require('./qr-handler')
+const { v4: uuidv4 } = require('uuid')
+const { createQREntry } = require('./db-handler')
+const os = require('os')
+
+function getLocalNetworkBaseUrl() {
+    const interfaces = os.networkInterfaces()
+    const candidates = []
+
+    for (const name of Object.keys(interfaces)) {
+        for (const iface of interfaces[name] || []) {
+            if (iface.family === 'IPv4' && !iface.internal) {
+                candidates.push(iface.address)
+            }
+        }
+    }
+
+    if (candidates.length > 0) {
+        return `http://${candidates[0]}:3000`
+    }
+
+    return 'http://127.0.0.1:3000'
+}
+
+function buildTrackingUrl(qrId, targetUrl) {
+    const baseUrl = process.env.BASE_URL || getLocalNetworkBaseUrl()
+    const encodedTarget = encodeURIComponent(targetUrl)
+    return `${baseUrl}/track/${qrId}?target=${encodedTarget}`
+}
 
 async function handleGenerate(data, res) {
     try {
-        const{type, content, branding} = data
-
+        const{type, content, branding, campaign} = data
+        
         const hasContent = typeof content === 'string'
             ? content.trim().length > 0
             : content && typeof content === 'object'
@@ -44,16 +72,38 @@ async function handleGenerate(data, res) {
             qrData = content || '' 
         }
 
+        // Add tracking parameters if campaign data exists
+        if (campaign && campaign.utm_source) {
+            const separator = qrData.includes('?') ? '&' : '?'
+            const utmParams = `utm_source=${encodeURIComponent(campaign.utm_source)}&utm_medium=${encodeURIComponent(campaign.utm_medium || 'qr')}&utm_campaign=${encodeURIComponent(campaign.utm_campaign || '')}`
+            if (type === 'url' || !['email', 'phone', 'wifi', 'text'].includes(type)) {
+                qrData = qrData + separator + utmParams
+            }
+        }
+
+        const qrId = uuidv4()
+        const shouldTrackUrl = type === 'url' && typeof qrData === 'string' && /^https?:\/\//i.test(qrData.trim())
+        const finalTargetUrl = shouldTrackUrl ? qrData : null
+        const qrForImage = shouldTrackUrl ? buildTrackingUrl(qrId, qrData) : qrData
+
         // Generate the code with the user's content and desired branding options
-        const ImageBuffer = await generateQR(qrData, branding)
+        const ImageBuffer = await generateQR(qrForImage, branding)
         if (res.headersSent || res.writableEnded) return
+        
+        // Store QR code metadata in database
+        await createQREntry(qrId, finalTargetUrl || qrData, type, branding, campaign)
+        
         // Give the generated QR code back to the client as a base64 string, which is the response to the API request
         res.writeHead(200, 
             {'Content-Type': 'application/json'}
         )
         res.end(JSON.stringify({
             success: true, 
-            image: ImageBuffer.toString('base64') 
+            qrId: qrId,
+            image: ImageBuffer.toString('base64'),
+            trackingUrl: shouldTrackUrl ? buildTrackingUrl(qrId, finalTargetUrl) : null,
+            destinationUrl: finalTargetUrl,
+            analyticsUrl: `/api/analytics/${qrId}`
         }))
     } catch (error) {
         console.error('Error:', error)

@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Collect the value of the branding
         const branding = {
-            color: document.getElementById('qrColor').value,
+            colorDark: document.getElementById('qrColor').value,
             bgColor: document.getElementById('bgColor').value,
 
             // Get the value of the size as an integer or a number
@@ -170,6 +170,17 @@ async function generateQR(formData, branding) {
 
             // Value of the paragraph in the display QRcode div
             valueOfQR.textContent = 'QRcode generated!'
+            
+            // Show tracking information
+            if(result.qrId) {
+                const trackingInfo = `
+                    <p style="font-size: 0.9em; color: #999; margin-top: 10px;">
+                        📊 QR ID: <code style="background: #f0f0f0; padding: 2px 5px; border-radius: 3px;">${result.qrId}</code><br>
+                        📈 <a href="/analytics.html" style="color: #667eea; text-decoration: none;">View Analytics →</a>
+                    </p>
+                `
+                valueOfQR.innerHTML = 'QRcode generated!' + trackingInfo
+            }
         }else{
             console.log(result.error)                   
             valueOfQR.textContent = 'QRcode can\'t be generated'  
