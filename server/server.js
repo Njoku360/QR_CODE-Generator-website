@@ -4,7 +4,7 @@ const path = require('path')
 const {handleGenerate} = require('./routes')
 const {handleTrackScan, handleTrackRedirect, handleGetAnalytics, handleGetAllQRCodes, handleGetScans} = require('./tracking-handler')
 
-const PORT = 3000
+const PORT = process.env.PORT || 3000
 
 const server = http.createServer((req, res) => {
     // Handle API route for generating QR code
@@ -95,6 +95,6 @@ const server = http.createServer((req, res) => {
     })
 })
 
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
     console.log(`Server is running on http://localhost:${PORT}`)
 })

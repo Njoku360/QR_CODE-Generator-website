@@ -1,5 +1,7 @@
 {
+  "main": "server/server.js",
   "scripts": {
+    "start": "node server/server.js",
     "dev": "node server/server.js",
     "build:css": "npx @tailwindcss/cli -i ./public_files/css/input.css -o ./public_files/css/style.css",
     "watch:css": "npx @tailwindcss/cli -i ./public_files/css/input.css -o ./public_files/css/style.css --watch"
