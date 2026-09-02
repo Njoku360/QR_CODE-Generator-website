@@ -72,25 +72,25 @@ const formConfigs = {
 // Campaign and tracking fields
 const campaignFields = `
 <div class="mt-8 rounded-2xl bg-gradient-to-br from-indigo-900/40 to-purple-900/40 p-6 border-2 border-indigo-500/40 backdrop-blur-sm">
-    <h3 class="mb-6 text-lg font-black text-transparent bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text uppercase tracking-wider">Step 3: Tracking & Campaign (Optional)</h3>
+    <h3 class="mb-6 text-lg font-black text-transparent bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text uppercase tracking-wider">Step 3: Tracking & Purpose of QR_code (Optional)</h3>
     <div class="space-y-4">
         <div>
-            <label class="mb-3 block text-sm font-bold text-slate-700 uppercase tracking-wide">Campaign Name</label>
-            <input type="text" id="campaignName" placeholder="e.g., Summer Sale 2024" class="w-full rounded-2xl border-2 border-indigo-200 bg-white px-4 py-3 font-medium text-slate-700 outline-none transition focus:border-purple-500 focus:ring-4 focus:ring-purple-200 hover:border-indigo-300"/>
+            <label class="mb-3 block text-sm font-bold text-slate-700 uppercase tracking-wide">The Purpose</label>
+            <input type="text" id="campaignName" placeholder="e.g., commercial, business" class="w-full rounded-2xl border-2 border-indigo-200 bg-white px-4 py-3 font-medium text-slate-700 outline-none transition focus:border-purple-500 focus:ring-4 focus:ring-purple-200 hover:border-indigo-300"/>
         </div>
         <div>
-            <label class="mb-3 block text-sm font-bold text-slate-700 uppercase tracking-wide">UTM Source</label>
-            <input type="text" id="utmSource" placeholder="e.g., facebook, instagram, email" class="w-full rounded-2xl border-2 border-indigo-200 bg-white px-4 py-3 font-medium text-slate-700 outline-none transition focus:border-purple-500 focus:ring-4 focus:ring-purple-200 hover:border-indigo-300"/>
+            <label class="mb-3 block text-sm font-bold text-slate-700 uppercase tracking-wide">Link to QR_Code</label>
+            <input type="text" id="utmSource" placeholder="e.g., Linkedin, Friend(optional)" class="w-full rounded-2xl border-2 border-indigo-200 bg-white px-4 py-3 font-medium text-slate-700 outline-none transition focus:border-purple-500 focus:ring-4 focus:ring-purple-200 hover:border-indigo-300"/>
         </div>
         <div>
-            <label class="mb-3 block text-sm font-bold text-slate-700 uppercase tracking-wide">UTM Medium</label>
+            <label class="mb-3 block text-sm font-bold text-slate-700 uppercase tracking-wide">Place to use QR_Code</label>
             <input type="text" id="utmMedium" placeholder="e.g., qr, print, billboard" class="w-full rounded-2xl border-2 border-indigo-200 bg-white px-4 py-3 font-medium text-slate-700 outline-none transition focus:border-purple-500 focus:ring-4 focus:ring-purple-200 hover:border-indigo-300" value="qr"/>
         </div>
         <div>
-            <label class="mb-3 block text-sm font-bold text-slate-700 uppercase tracking-wide">UTM Campaign</label>
-            <input type="text" id="utmCampaign" placeholder="e.g., summer-promo" class="w-full rounded-2xl border-2 border-indigo-200 bg-white px-4 py-3 font-medium text-slate-700 outline-none transition focus:border-purple-500 focus:ring-4 focus:ring-purple-200 hover:border-indigo-300"/>
+            <label class="mb-3 block text-sm font-bold text-slate-700 uppercase tracking-wide">Use of QR_Code</label>
+            <input type="text" id="utmCampaign" placeholder="e.g., email, website/brand links" class="w-full rounded-2xl border-2 border-indigo-200 bg-white px-4 py-3 font-medium text-slate-700 outline-none transition focus:border-purple-500 focus:ring-4 focus:ring-purple-200 hover:border-indigo-300"/>
         </div>
-        <p class="text-xs text-slate-500 italic">💡 Tip: UTM parameters help track QR code performance in Google Analytics</p>
+        <p class="text-xs text-slate-500 italic">Form to help track QR_Code performance</p>
     </div>
 </div>
 `
