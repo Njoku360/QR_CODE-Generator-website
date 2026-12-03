@@ -487,13 +487,14 @@
 
         // Auto-refresh analytics every 10 seconds
         setInterval(() => {
-            if (currentQRId) {
-                fetch(`/api/analytics/${currentQRId}`)
+            const qrId = currentQRId;
+            if (qrId) {
+                fetch(`/api/analytics/${qrId}`)
                     .then(r => r.json())
                     .then(d => {
-                        if (d.success) {
-                            document.getElementById('totalScans').textContent = d.analytics.total_scans || 0;
-                            document.getElementById('uniqueScans').textContent = d.analytics.unique_scans || 0;
+                        if (d.success && currentQRId === qrId) {
+                            displayAnalytics(d.analytics);
+                            loadScans(qrId);
                         }
                     })
                     .catch(e => console.error('Auto-refresh error:', e));

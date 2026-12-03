@@ -5,7 +5,7 @@ const geoip = require('geoip-lite')
 function detectDeviceType(userAgent) {
     if (!userAgent) return 'unknown'
     
-    if (/mobile|android|iphone|ipod|opera mini|blackberry|webos/i.test(userAgent)) {
+    if (/mobile|android|iphone|ipad|ipod|opera mini|blackberry|webos/i.test(userAgent)) {
         if (/iphone|ipod|ipad/i.test(userAgent)) return 'iOS'
         if (/android/i.test(userAgent)) return 'Android'
         return 'Mobile'
