@@ -10,6 +10,7 @@
     "watch:css": "npx @tailwindcss/cli -i ./public_files/css/input.css -o ./public_files/css/style.css --watch"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "geoip-lite": "^2.0.3",
     "qrcode": "^1.5.4",
     "sharp": "^0.35.3",

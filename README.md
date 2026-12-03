@@ -52,7 +52,7 @@ The app is useful for:
    npm install
    ```
 
-   Node.js 22.13.0 or newer is required for the built-in SQLite module.
+   Node.js 22.13.0 or newer is required.
 
 2. Start the application:
 
@@ -66,10 +66,13 @@ The app is useful for:
    http://localhost:3000
    ```
 
-QR codes and scan analytics are stored in `qr_tracking.db` in the project folder. Set
-`SQLITE_DB_PATH` to use a different local database file. This file-based database is
-for local development; deployments with an ephemeral filesystem may lose stored data
-when restarted.
+By default, QR codes and scan analytics are stored in `qr_tracking.db` in the project
+folder. Set `SQLITE_DB_PATH` to use a different local database file.
+
+For a hosted Turso/libSQL database, set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`
+in the hosting provider's environment settings. The app creates its tables at startup.
+When `TURSO_DATABASE_URL` is unset, it uses the local SQLite file instead. Keep the
+authentication token secret and do not commit it to source control.
 
 ## Project Structure
 

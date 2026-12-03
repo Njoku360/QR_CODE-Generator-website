@@ -2,6 +2,7 @@ const http = require('http')
 const fs = require('fs')
 const path = require('path')
 const {handleGenerate} = require('./routes')
+const {initializeDatabase} = require('./db-handler')
 const {handleTrackScan, handleTrackRedirect, handleGetAnalytics, handleGetAllQRCodes, handleGetScans} = require('./tracking-handler')
 
 const PORT = process.env.PORT || 3000
@@ -17,7 +18,6 @@ const server = http.createServer((req, res) => {
             let data
             try {
                 data = JSON.parse(body)
-                console.log(data)
             } catch (error) {
                 res.writeHead(400, {'Content-Type': 'application/json'})
                 res.end(JSON.stringify({ error: 'Invalid JSON data' }))
@@ -95,6 +95,11 @@ const server = http.createServer((req, res) => {
     })
 })
 
-server.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server is running on http://localhost:${PORT}`)
+initializeDatabase().then(() => {
+    server.listen(PORT, '0.0.0.0', () => {
+        console.log(`Server is running on http://localhost:${PORT}`)
+    })
+}).catch((error) => {
+    console.error('Error initializing database:', error)
+    process.exitCode = 1
 })
