@@ -14,6 +14,29 @@ function detectDeviceType(userAgent) {
     return 'Other'
 }
 
+function detectDeviceName(userAgent) {
+    if (!userAgent) return 'Unknown device'
+
+    if (/ipad/i.test(userAgent)) return 'iPad'
+    if (/iphone/i.test(userAgent)) return 'iPhone'
+    if (/ipod/i.test(userAgent)) return 'iPod touch'
+
+    if (/android/i.test(userAgent)) {
+        const match = userAgent.match(/Android[^;)]*;\s*([^;)]+?)(?:\s+Build\/[^;)]+)?\s*[);]/i)
+        const model = match && match[1].trim()
+        if (model && !/^(k|u|wv|android sdk built for .+)$/i.test(model)) {
+            return model
+        }
+        return 'Android device'
+    }
+
+    if (/windows nt/i.test(userAgent)) return 'Windows PC'
+    if (/macintosh|mac os x/i.test(userAgent)) return 'Mac'
+    if (/linux/i.test(userAgent)) return 'Linux device'
+
+    return detectDeviceType(userAgent)
+}
+
 // Helper function to get client IP from request
 function getClientIp(req) {
     return (
@@ -144,7 +167,10 @@ async function handleGetScans(req, res, qrId) {
         const limit = parseInt(url.searchParams.get('limit')) || 100
         const offset = parseInt(url.searchParams.get('offset')) || 0
 
-        const scans = await getQRScans(qrId, limit, offset)
+        const scans = (await getQRScans(qrId, limit, offset)).map(({ user_agent, ...scan }) => ({
+            ...scan,
+            device_name: detectDeviceName(user_agent)
+        }))
         res.writeHead(200, { 'Content-Type': 'application/json' })
         res.end(JSON.stringify({
             success: true,
@@ -166,5 +192,6 @@ module.exports = {
     handleGetAllQRCodes,
     handleGetScans,
     detectDeviceType,
+    detectDeviceName,
     getClientIp
 }

@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QR Analytics Dashboard</title>
-    <link rel="stylesheet" href="/css/style.css">
     <style>
         body {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -229,14 +228,27 @@
             100% { transform: rotate(360deg); }
         }
     </style>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <div class="analytics-container">
+        <header class="site-header analytics-site-header">
+            <a class="brand" href="/" aria-label="QR Studio home">
+                <span class="brand-mark" aria-hidden="true">QR</span>
+                <span class="brand-copy">
+                    <span class="brand-name">QR Studio</span>
+                    <span class="brand-caption">Create. Customize. Share.</span>
+                </span>
+            </a>
+            <a class="nav-link" href="/" aria-label="Back to QR code generator">Back to generator</a>
+        </header>
+
         <!-- List View -->
         <div id="listView">
             <div class="header">
-                <h1>📊 QR Analytics Dashboard</h1>
-                <p>Track and analyze your QR code performance</p>
+                <p class="eyebrow">PERFORMANCE</p>
+                <h1>QR analytics</h1>
+                <p>Review engagement across your QR codes.</p>
             </div>
             <div id="qrList" class="qr-list">
                 <div class="loading">
@@ -292,13 +304,13 @@
             </div>
 
             <!-- Scans Table -->
-            <div class="chart-wrapper">
+            <div class="chart-wrapper scans-wrapper">
                 <div class="chart-title">Recent Scans</div>
                 <table class="scans-table" id="scansTable">
                     <thead>
                         <tr>
                             <th>Date & Time</th>
-                            <th>Device</th>
+                            <th>Device / model (when available)</th>
                             <th>IP Address</th>
                             <th>Location</th>
                         </tr>
@@ -352,31 +364,38 @@
             qrList.innerHTML = '';
 
             qrCodes.forEach(qr => {
-                const shortContent = qr.content.substring(0, 50) + (qr.content.length > 50 ? '...' : '');
-                const card = document.createElement('div');
+                const content = String(qr.content || '');
+                const shortContent = content.substring(0, 50) + (content.length > 50 ? '...' : '');
+                const card = document.createElement('button');
+                card.type = 'button';
                 card.className = 'qr-card';
-                card.onclick = () => viewAnalytics(qr.id);
-                card.innerHTML = `
-                    <div class="qr-card-title">${qr.campaign_name || shortContent}</div>
-                    <div class="qr-stats">
-                        <div class="qr-stat">
-                            <div class="qr-stat-label">Total Scans</div>
-                            <div class="qr-stat-value">${qr.total_scans || 0}</div>
-                        </div>
-                        <div class="qr-stat">
-                            <div class="qr-stat-label">Unique Scans</div>
-                            <div class="qr-stat-value">${qr.unique_scans || 0}</div>
-                        </div>
-                        <div class="qr-stat">
-                            <div class="qr-stat-label">Type</div>
-                            <div class="qr-stat-value" style="text-transform: capitalize;">${qr.type}</div>
-                        </div>
-                        <div class="qr-stat">
-                            <div class="qr-stat-label">Created</div>
-                            <div class="qr-stat-value">${new Date(qr.created_at).toLocaleDateString()}</div>
-                        </div>
-                    </div>
-                `;
+                card.addEventListener('click', () => viewAnalytics(qr.id));
+
+                const title = document.createElement('div');
+                title.className = 'qr-card-title';
+                title.textContent = qr.campaign_name || shortContent;
+                card.appendChild(title);
+
+                const stats = document.createElement('div');
+                stats.className = 'qr-stats';
+                [
+                    ['Total scans', qr.total_scans || 0],
+                    ['Unique scans', qr.unique_scans || 0],
+                    ['Type', qr.type || 'Unknown'],
+                    ['Created', new Date(qr.created_at).toLocaleDateString()]
+                ].forEach(([label, value]) => {
+                    const stat = document.createElement('div');
+                    stat.className = 'qr-stat';
+                    const statLabel = document.createElement('div');
+                    statLabel.className = 'qr-stat-label';
+                    statLabel.textContent = label;
+                    const statValue = document.createElement('div');
+                    statValue.className = 'qr-stat-value';
+                    statValue.textContent = value;
+                    stat.append(statLabel, statValue);
+                    stats.appendChild(stat);
+                });
+                card.appendChild(stats);
                 qrList.appendChild(card);
             });
         }
@@ -453,16 +472,23 @@
 
                 if (data.success && data.scans.length > 0) {
                     const tbody = document.getElementById('scansTableBody');
-                    tbody.innerHTML = data.scans
-                        .map(scan => `
-                            <tr>
-                                <td>${new Date(scan.timestamp).toLocaleString()}</td>
-                                <td>${scan.device_type || 'Unknown'}</td>
-                                <td>${scan.ip_address}</td>
-                                <td>${scan.city || scan.country || 'Unknown'}</td>
-                            </tr>
-                        `)
-                        .join('');
+                    tbody.innerHTML = '';
+                    data.scans.forEach(scan => {
+                        const row = document.createElement('tr');
+                        const cells = [
+                            new Date(scan.timestamp).toLocaleString(),
+                            scan.device_name || scan.device_type || 'Unknown device',
+                            scan.ip_address || 'Unknown',
+                            scan.city || scan.country || 'Unknown'
+                        ];
+
+                        cells.forEach(value => {
+                            const cell = document.createElement('td');
+                            cell.textContent = value;
+                            row.appendChild(cell);
+                        });
+                        tbody.appendChild(row);
+                    });
                 } else {
                     document.getElementById('scansTableBody').innerHTML = `
                         <tr>

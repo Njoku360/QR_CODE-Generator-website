@@ -3,181 +3,113 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QR Code Generator Pro</title>
+    <meta name="theme-color" content="#0b1220">
+    <title>QR Code Generator</title>
     <link rel="stylesheet" href="/css/style.css">
-    <style>
-        @keyframes blob { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(30px, -50px) scale(1.1); } 66% { transform: translate(-20px, 20px) scale(0.9); } }
-        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-20px); } }
-        .animate-blob { animation: blob 7s infinite; }
-        .animate-float { animation: float 3s ease-in-out infinite; }
-        .animation-delay-2000 { animation-delay: 2s; }
-        .animation-delay-4000 { animation-delay: 4s; }
-        input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
-        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #06b6d4, #0ea5e9, #3b82f6); cursor: pointer; box-shadow: 0 4px 15px rgba(6, 182, 212, 0.6); border: 3px solid white; }
-        input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #06b6d4, #0ea5e9, #3b82f6); cursor: pointer; box-shadow: 0 4px 15px rgba(6, 182, 212, 0.6); border: 3px solid white; }
-        .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(148, 163, 184, 0.1); }
-        .analytics-cta {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0.8rem 1.5rem;
-            border-radius: 9999px;
-            font-weight: 900;
-            font-size: 0.82rem;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: white;
-            background: linear-gradient(135deg, #10b981, #34d399, #22c55e);
-            box-shadow: 0 18px 40px rgba(16, 185, 129, 0.35);
-            border: 1px solid rgba(110, 231, 183, 0.7);
-            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
-            text-decoration: none;
-        }
-        .analytics-cta:hover {
-            transform: translateY(-2px) scale(1.02);
-            box-shadow: 0 24px 48px rgba(16, 185, 129, 0.45);
-            filter: brightness(1.08);
-        }
-    </style>
 </head>
-<body class="bg-gradient-to-br from-yellow-950 via-green-950 to-yellow-950 text-slate-800 antialiased min-h-screen overflow-x-hidden">
-    <!-- Animated background blobs -->
-    <div class="fixed top-0 left-0 w-96 h-96 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-    <div class="fixed top-0 right-0 w-96 h-96 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
-    <div class="fixed -bottom-8 left-20 w-96 h-96 bg-gradient-to-r from-pink-500 to-red-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
-    <div class="fixed bottom-20 right-40 w-96 h-96 bg-gradient-to-r from-green-500 to-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-
-    <div class="mx-auto max-w-7xl px-4 py-12 relative z-10">
-        <!-- Header -->
-        <header class="mb-16 text-center">
-            <!-- Animated badge -->
-            <div class="inline-flex items-center gap-3 mb-8 animate-float">
-                <div class="w-3 h-3 rounded-full bg-gradient-to-r from-cyan-400 to-yellow-400 animate-pulse"></div>
-                <span class="text-sm font-black text-transparent bg-gradient-to-r from-cyan-300 via-blue-300 to-purple-300 bg-clip-text uppercase tracking-widest"> Professional QR Generator</span>
-                <div class="w-3 h-3 rounded-full bg-gradient-to-r from-yellow-400 to-red-400 animate-pulse"></div>
-            </div>
-
-            <!-- Main title -->
-            <h1 class="text-6xl md:text-7xl font-black mb-6 leading-tight">
-                <span class="text-transparent bg-gradient-to-r from-cyan-400 via-blue-400 via-purple-400 to-pink-400 bg-clip-text animate-float">QR Code</span>
-                <br>
-                <span class="text-transparent bg-gradient-to-r from-green-400 via-cyan-400 to-blue-400 bg-clip-text">Generator Pro</span>
-            </h1>
-
-            <!-- Subtitle -->
-            <p class="mt-8 text-xl md:text-2xl text-black-300 max-w-3xl mx-auto leading-relaxed font-light">
-                Create stunning QR codes with <span class="font-bold text-transparent bg-gradient-to-r from-pink-400 to-rose-400 bg-clip-text">custom colors</span>, 
-                <span class="font-bold text-transparent bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text">branded logos</span>, 
-                and instant <span class="font-bold text-transparent bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text">downloads</span>
-            </p>
-
-            <!-- Feature text and analytics CTA -->
-            <div class="flex flex-wrap items-center justify-center gap-4 mt-10 text-sm font-semibold uppercase tracking-[0.2em]">
-                <span class="text-cyan-200">Fast</span>
-                <span class="text-purple-200">Customizable</span>
-                <span class="text-pink-200">Downloadable</span>
-                <a href="/analytics.html" class="analytics-cta">Analytics</a>
-            </div>
+<body>
+    <div class="page-shell generator-shell">
+        <header class="site-header">
+            <a class="brand" href="/" aria-label="QR Studio home">
+                <span class="brand-mark" aria-hidden="true">QR</span>
+                <span class="brand-copy">
+                    <span class="brand-name">QR Studio</span>
+                    <span class="brand-caption">Create. Customize. Share.</span>
+                </span>
+            </a>
+            <a class="nav-link" href="/analytics.html">Analytics</a>
         </header>
 
-        <main class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            <!-- Left Panel: Form -->
-            <section class="lg:col-span-1 rounded-3xl glass p-8 shadow-2xl hover:shadow-purple-500/20 hover:border-purple-500/30 transition-all duration-300">
-                <!-- QR Type Selector -->
-                <div class="mb-8">
-                    <label class="mb-4 block text-xs font-black text-transparent bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text uppercase tracking-widest">Step 1: Select QR Type</label>
-                    <select id="qrType" class="w-full rounded-xl border-2 border-cyan-500/40 bg-gradient-to-r from-slate-700/50 to-indigo-700/50 px-4 py-3 text-white font-bold text-base outline-none transition duration-300 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-500/30 hover:border-cyan-400 backdrop-blur-sm">
-                        <option value="url" class="bg-slate-800 text-white">🔗 URL Link</option>
-                        <option value="email" class="bg-slate-800 text-white">📧 Email Address</option>
-                        <option value="phone" class="bg-slate-800 text-white">📞 Phone Number</option>
-                        <option value="wifi" class="bg-slate-800 text-white">📶 WiFi Network</option>
-                        <option value="text" class="bg-slate-800 text-white">📝 Plain Text</option>
+        <section class="hero">
+            <p class="eyebrow">QR CODE GENERATOR</p>
+            <h1>Create a QR code.<br><span>Make it yours.</span></h1>
+            <p class="hero-copy">Generate a polished QR code for a link, contact detail, Wi-Fi network, or text.</p>
+        </section>
+
+        <main class="content-grid">
+            <section class="panel editor-panel" aria-labelledby="editorTitle">
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-kicker">01 / CONTENT</p>
+                        <h2 id="editorTitle">QR details</h2>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="qrType">Content type</label>
+                    <select id="qrType" class="control">
+                        <option value="url">Website link</option>
+                        <option value="email">Email address</option>
+                        <option value="phone">Phone number</option>
+                        <option value="wifi">Wi-Fi network</option>
+                        <option value="text">Plain text</option>
                     </select>
                 </div>
 
-                <!-- Error message -->
-                <p id="required" class="mb-6 hidden rounded-xl bg-gradient-to-r from-red-900/40 to-red-900/20 px-4 py-3 text-sm font-bold text-red-300 border-l-4 border-red-500 backdrop-blur-sm"></p>
+                <p id="required" class="message message-error" role="alert" hidden></p>
+                <div id="dynamicFields" class="dynamic-fields"></div>
 
-                <!-- Dynamic Fields -->
-                <div id="dynamicFields" class="mb-8 min-h-[80px]"></div>
-
-                <!-- Branding Section -->
-                <div class="mt-8 rounded-2xl bg-gradient-to-br from-white-900/40 to-yellow-900/40 p-6 border-2 border-green-500/40 backdrop-blur-sm">
-                    <h3 class="mb-6 text-lg font-black text-transparent bg-gradient-to-r from-white-400 to-green-400 bg-clip-text uppercase tracking-wider">Step 2: Customize Design</h3>
-
-                    <div class="space-y-6">
-                        <!-- QR Color -->
+                <section id="brandingPanel" class="branding-panel" aria-labelledby="brandingTitle">
+                    <div class="panel-heading panel-heading-compact">
                         <div>
-                            <label class="mb-3 block text-xs font-bold text-transparent bg-gradient-to-r from-white-300 to-green-300 bg-clip-text uppercase tracking-widest">QR Code Color</label>
-                            <div class="flex items-center gap-3">
-                                <div class="rounded-xl bg-slate-700/50 p-2 border border-pink-500/30 backdrop-blur-sm">
-                                    <input type="color" id="qrColor" value="#000000" class="h-16 w-24 rounded-lg border-2 border-pink-400/50 cursor-pointer hover:border-pink-400 transition shadow-lg"/>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Background Color -->
-                        <div>
-                            <label class="mb-3 block text-xs font-bold text-transparent bg-gradient-to-r from-cyan-300 to-blue-300 bg-clip-text uppercase tracking-widest">Background Color</label>
-                            <div class="flex items-center gap-3">
-                                <div class="rounded-xl bg-slate-700/50 p-2 border border-cyan-500/30 backdrop-blur-sm">
-                                    <input type="color" id="bgColor" value="#FFFFFF" class="h-16 w-24 rounded-lg border-2 border-cyan-400/50 cursor-pointer hover:border-cyan-400 transition shadow-lg"/>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Size -->
-                        <div>
-                            <label class="mb-3 block text-xs font-bold text-transparent bg-gradient-to-r from-white-300 to-green-300 bg-clip-text uppercase tracking-widest">QR_Code Size; Drag Blue Circle for size</label>
-                            <div class="flex items-center gap-4">
-                                <input type="range" id="qrSize" min="200" max="600" value="300" class="flex-1 h-3 rounded-lg bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 cursor-pointer"/>
-                                <span id="sizeDisplay" class="text-sm font-black text-white bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500 px-5 py-2 rounded-full border border-emerald-300/80 shadow-lg shadow-emerald-500/30 min-w-20 text-center">300px</span>
-                            </div>
-                        </div>
-
-                        <!-- Logo Upload -->
-                        <div>
-                            <label class="mb-3 block text-xs font-bold text-transparent bg-gradient-to-r from-indigo-300 to-cyan-300 bg-clip-text uppercase tracking-widest">Upload Logo (Optional)</label>
-                            <input type="file" id="logoUpload" accept="image/*" class="block w-full text-sm text-slate-400 file:mr-4 file:rounded-lg file:border-0 file:bg-gradient-to-r file:from-indigo-600 file:to-cyan-600 file:px-6 file:py-3 file:text-xs file:font-black file:text-white file:cursor-pointer file:uppercase file:tracking-wide hover:file:from-indigo-500 hover:file:to-cyan-500 file:transition file:shadow-lg file:border file:border-indigo-400/50"/>
-                            <div id="logoPreview" class="mt-4 min-h-[60px]"></div>
+                            <p class="section-kicker">02 / APPEARANCE</p>
+                            <h2 id="brandingTitle">Customize</h2>
                         </div>
                     </div>
-                </div>
 
-                <!-- Generate Button -->
-                <button id="generateBtn" class="mt-8 w-full rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-500 via-purple-500 to-pink-600 px-6 py-4 font-black text-white text-lg transition-all duration-300 transform hover:from-cyan-400 hover:via-blue-400 hover:via-purple-400 hover:to-pink-500 hover:shadow-2xl hover:shadow-purple-500/50 hover:scale-105 active:scale-95 shadow-xl border border-white/10 uppercase tracking-wider"> Generate QRCode</button>
+                    <div class="brand-grid">
+                        <div class="field-group">
+                            <label class="field-label" for="qrColor">Code color</label>
+                            <div class="color-control">
+                                <input type="color" id="qrColor" value="#000000" aria-label="QR code color">
+                                <span>Choose a foreground color</span>
+                            </div>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="bgColor">Background color</label>
+                            <div class="color-control">
+                                <input type="color" id="bgColor" value="#FFFFFF" aria-label="QR code background color">
+                                <span>Keep strong contrast for scanning</span>
+                            </div>
+                        </div>
+                        <div class="field-group size-field">
+                            <label class="field-label" for="qrSize">Image size</label>
+                            <div class="range-control">
+                                <input type="range" id="qrSize" min="200" max="600" value="300">
+                                <output id="sizeDisplay" for="qrSize">300 px</output>
+                            </div>
+                        </div>
+                        <div class="field-group logo-field">
+                            <label class="field-label" for="logoUpload">Logo <span class="optional-label">Optional</span></label>
+                            <input type="file" id="logoUpload" accept="image/*" class="file-control">
+                            <div id="logoPreview" class="logo-preview" aria-live="polite"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <button id="generateBtn" class="btn btn-primary" type="button">Generate QR code</button>
             </section>
 
-            <!-- Right Panel: Preview -->
-            <section class="lg:col-span-2 rounded-3xl glass p-8 shadow-2xl hover:shadow-cyan-500/20 hover:border-cyan-500/30 transition-all duration-300 flex flex-col">
-                <!-- Header -->
-                <div class="flex items-center justify-between mb-8">
-                    <h3 class="text-3xl font-black text-transparent bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text">👀 Live Preview</h3>
-                    <div class="flex gap-3">
-                        <span class="px-5 py-2 rounded-full bg-gradient-to-r from-cyan-500/20 to-blue-500/20 text-cyan-300 text-xs font-black border border-cyan-400/50 uppercase tracking-widest">Real-time</span>
+            <section class="panel preview-panel" aria-labelledby="previewTitle">
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-kicker">03 / YOUR QR CODE</p>
+                        <h2 id="previewTitle">Preview</h2>
                     </div>
-                </div>
-                
-                <!-- Preview Area -->
-                <div id="qrPreview" class="flex flex-1 items-center justify-center rounded-3xl border-4 border-dashed border-purple-400/50 bg-gradient-to-br from-slate-900/80 via-indigo-900/50 to-slate-900/80 p-8 text-center min-h-[440px] transition-all duration-300 backdrop-blur-sm hover:border-purple-400">
-                    <p id="paragraph" class="text-transparent bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text font-black text-xl">Your QR code will appear here...</p>
+                    <span class="status-badge"><span class="status-dot"></span> Ready</span>
                 </div>
 
-                <!-- Download Button -->
-                <button id="downloadBtn" class="mt-6 hidden w-full rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 px-6 py-4 font-black text-white text-lg transition-all duration-300 transform hover:from-emerald-400 hover:via-teal-400 hover:to-cyan-400 hover:shadow-2xl hover:shadow-emerald-500/50 hover:scale-105 active:scale-95 shadow-xl border border-white/10 uppercase tracking-wider">📥 Download QR Code</button>
+                <div id="qrPreview" class="preview-stage" aria-live="polite">
+                    <p id="paragraph" class="qr-placeholder">Your QR code will appear here</p>
+                </div>
+                <div id="resultStatus" class="result-status" aria-live="polite"></div>
+                <button id="downloadBtn" class="btn btn-secondary" type="button" hidden>Download PNG</button>
             </section>
         </main>
 
-        <!-- Footer -->
-        <footer class="mt-16 relative z-10">
-            <div class="rounded-3xl bg-gradient-to-r from-slate-900/50 via-indigo-900/50 to-slate-900/50 p-8 backdrop-blur-sm border border-purple-500/20">
-                <p class="text-center text-transparent bg-gradient-to-r from-cyan-300 via-blue-300 via-purple-300 to-pink-300 bg-clip-text font-black text-xl mb-2"> Create Professional QR Codes Instantly</p>
-                <div class="flex justify-center gap-3 mt-6">
-                    <span class="px-4 py-2 rounded-full glass text-xs font-bold text-cyan-300 border border-cyan-500/30"> Fast</span>
-                    <span class="px-4 py-2 rounded-full glass text-xs font-bold text-purple-300 border border-purple-500/30"> Beautiful</span>
-                    <span class="px-4 py-2 rounded-full glass text-xs font-bold text-pink-300 border border-pink-500/30"> Powerful</span>
-                </div>
-            </div>
+        <footer class="site-footer">
+            <span>QR Studio</span>
+            <span>Simple, thoughtful QR code creation.</span>
         </footer>
     </div>
 

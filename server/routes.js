@@ -28,48 +28,119 @@ function buildTrackingUrl(qrId, targetUrl) {
     return `${baseUrl}/track/${qrId}?target=${encodedTarget}`
 }
 
+function isValidWebUrl(value) {
+    try {
+        const url = new URL(value.trim())
+        return ['http:', 'https:'].includes(url.protocol) &&
+            Boolean(url.hostname) &&
+            !url.username &&
+            !url.password
+    } catch {
+        return false
+    }
+}
+
+function isValidEmailAddress(value) {
+    const email = value.trim()
+    return /^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*$/.test(email)
+}
+
+function getValidationError(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        return 'Please provide valid QR code details.'
+    }
+
+    const {type, content, branding} = data
+    if (!['url', 'email', 'phone', 'wifi', 'text'].includes(type)) {
+        return 'Please choose a valid QR code content type.'
+    }
+
+    if (branding !== undefined && (!branding || typeof branding !== 'object' || Array.isArray(branding))) {
+        return 'Please provide valid QR code appearance settings.'
+    }
+    if (branding?.size !== undefined &&
+        (!Number.isInteger(branding.size) || branding.size < 200 || branding.size > 600)) {
+        return 'Image size must be a whole number between 200 and 600 pixels.'
+    }
+
+    if (type === 'url') {
+        if (typeof content !== 'string' || !content.trim()) {
+            return 'Please enter a website URL.'
+        }
+        if (isValidEmailAddress(content)) {
+            return 'Please enter a website URL, not an email address.'
+        }
+        if (!isValidWebUrl(content)) {
+            return 'Please enter a valid website URL starting with http:// or https://.'
+        }
+    } else if (type === 'email') {
+        if (!content || typeof content !== 'object' || Array.isArray(content) ||
+            typeof content.email !== 'string' || !content.email.trim()) {
+            return 'Please enter an email address.'
+        }
+        if (isValidWebUrl(content.email)) {
+            return 'Please enter an email address, not a website URL.'
+        }
+        if (!isValidEmailAddress(content.email)) {
+            return 'Please enter a valid email address.'
+        }
+        if ((content.subject !== undefined && typeof content.subject !== 'string') ||
+            (content.body !== undefined && typeof content.body !== 'string')) {
+            return 'Please provide valid email subject and message text.'
+        }
+    } else if (type === 'phone') {
+        if (!content || typeof content !== 'object' || Array.isArray(content) ||
+            typeof content.phone !== 'string' || !/^\d+$/.test(content.phone.trim())) {
+            return 'Please enter a valid phone number using digits only.'
+        }
+        if (content.smsMode && (typeof content.message !== 'string' || !content.message.trim())) {
+            return 'Please enter an SMS message.'
+        }
+    } else if (type === 'wifi') {
+        if (!content || typeof content !== 'object' || Array.isArray(content) ||
+            typeof content.ssid !== 'string' || !content.ssid.trim()) {
+            return 'Please enter your Wi-Fi network name.'
+        }
+        if ((content.password !== undefined && typeof content.password !== 'string') ||
+            (content.encryption !== undefined && !['WPA', 'WEP', 'nopass'].includes(content.encryption))) {
+            return 'Please provide valid Wi-Fi security settings.'
+        }
+    } else if (typeof content !== 'string' || !content.trim()) {
+        return 'Please enter the text for your QR code.'
+    }
+
+    return ''
+}
+
 async function handleGenerate(data, res) {
     try {
-        const{type, content, branding, campaign} = data
-        
-        const hasContent = typeof content === 'string'
-            ? content.trim().length > 0
-            : content && typeof content === 'object'
-        const hasRequiredContent = type === 'email'
-            ? hasContent && typeof content.email === 'string' && content.email.trim().length > 0
-            : type === 'phone'
-                ? hasContent && typeof content.phone === 'string' && /^\d+$/.test(content.phone.trim()) && (!content.smsMode || (typeof content.message === 'string' && content.message.trim().length > 0))
-                : type === 'wifi'
-                    ? hasContent && typeof content.ssid === 'string' && content.ssid.trim().length > 0
-                    : type === 'text'
-                        ? typeof content === 'string' && content.trim().length > 0
-                        : hasContent
-
-        if (!hasRequiredContent) {
+        const validationError = getValidationError(data)
+        if (validationError) {
             res.writeHead(400, {'Content-Type': 'application/json'})
             res.end(JSON.stringify({
                 success: false,
-                error: 'Please provide valid required content'
+                error: validationError
             }))
             return
         }
+        const {type, content, branding, campaign} = data
 
         // Build QR code options based on the request data
         let qrData = content
         // If it's an email, phone, or wifi type, format the content accordingly
         if (type === 'email') {
-            qrData = `mailto:${content.email}?subject=${content.subject || ''}&body=${content.body || ''}`
+            qrData = `mailto:${content.email.trim()}?subject=${content.subject || ''}&body=${content.body || ''}`
         }else if (type === 'phone') {
             const phonePrefix = content.smsMode ? 'sms' : 'tel'
-            const message = content.smsMode ? `?body=${encodeURIComponent(content.message)}` : ''
-            qrData = `${phonePrefix}:${content.phone}${message}`
+            const message = content.smsMode ? `?body=${encodeURIComponent(content.message.trim())}` : ''
+            qrData = `${phonePrefix}:${content.phone.trim()}${message}`
         }else if(type === 'wifi') {
             qrData = `WIFI:T:${content.encryption || 'WPA'};S:${content.ssid || ''};P:${content.password || ''};;`
         }else if (type === 'text'){
             qrData = content
         }else {
             // URL or raw text
-            qrData = content || '' 
+            qrData = type === 'url' ? content.trim() : content
         }
 
         // Add tracking parameters if campaign data exists

@@ -1,192 +1,261 @@
-// As soon as the page loads, everything should be activated
+let isGenerating = false
 
 document.addEventListener('DOMContentLoaded', () => {
-        // Get the qrType you want
-    document.getElementById('qrType').addEventListener('change', (e) => {
-        renderForm(e.target.value)
-            clearQRcode()
-        document.getElementById('generateBtn').textContent = '✨ Generate QRCode'
-        document.getElementById('generateBtn').disabled = false
+    const generateButton = document.getElementById('generateBtn')
+    const qrType = document.getElementById('qrType')
+
+    qrType.addEventListener('change', (event) => {
+        renderForm(event.target.value)
+        clearQRcode()
+        resetGenerateButton()
+        clearRequiredMessage()
     })
 
-    // Once any input is changed, the generate button becomes enabled
-    document.addEventListener('input', (e) => {
-        if(e.target.matches('input, textarea, select')){
-            document.getElementById('generateBtn').textContent = '✨ Generate QRCode'
-            document.getElementById('generateBtn').disabled = false
+    document.addEventListener('input', (event) => {
+        if (!event.target.matches('input, textarea, select') || isGenerating) return
+        resetGenerateButton()
+        clearRequiredMessage()
+    })
+
+    document.addEventListener('change', (event) => {
+        if (event.target.id === 'smsMode') {
+            document.getElementById('smsMessageGroup').hidden = !event.target.checked
         }
     })
 
-    document.addEventListener('change', (e) => {
-        if(e.target.id === 'smsMode'){
-            const smsGroup = document.getElementById('smsMessageGroup')
-            if(e.target.checked){
-                smsGroup.classList.remove('hidden')
-            }else{
-                smsGroup.classList.add('hidden')
-            }
-        }
-    })
-
-    // Button used to get the form data and  generate the Qr code
-    document.getElementById('generateBtn').addEventListener('click', async () =>{
-        const type = document.getElementById('qrType').value
+    generateButton.addEventListener('click', async () => {
+        const type = qrType.value
         const formData = getFormData(type)
-
-        // Collect the value of the branding
         const branding = {
             colorDark: document.getElementById('qrColor').value,
             bgColor: document.getElementById('bgColor').value,
-
-            // Get the value of the size as an integer or a number
-            size: parseInt(document.getElementById('qrSize').value)
+            size: Number(document.getElementById('qrSize').value)
         }
 
-        // Handle the logo upload
-        const logoFile = document.getElementById('logoUpload').files[0]
-        if(logoFile){
-            //  Read or know what file it is
-            const reader = new FileReader()
-
-            // After the logo finsh uploading, split the name and keep the encoded image
-            reader.onload = async (e) => {
-                const base64 = e.target.result.split(',')[1]
-
-                // The branding logo changes from being nothing(null) to your logo(encoded image) 
-                branding.logo = base64
-
-                /* Generate the QRcode with the module:generateQR with the value from the fromData and 
-                value from the branding */
-                await generateQR(formData, branding)
-            }
-            // read the file as a url not as an image because it needs to be generated together with the QRcode
-            reader.readAsDataURL(logoFile)
-        
-        // If no logo, create the QRcode that way
-        }else {
-            await generateQR(formData, branding)   
-        }
+        await generateQR(formData, branding, document.getElementById('logoUpload').files[0])
     })
 
-    // Get the value of the size the user choose
-    document.getElementById('qrSize').addEventListener('input', (e) => {
-        document.getElementById('sizeDisplay').textContent = `${e.target.value}px`
+    document.getElementById('qrSize').addEventListener('input', (event) => {
+        document.getElementById('sizeDisplay').textContent = `${event.target.value} px`
     })
 
-    // Update color hex display
-    document.getElementById('qrColor').addEventListener('input', (e) => {
-        if(document.getElementById('qrColorHex')){
-            document.getElementById('qrColorHex').textContent = e.target.value
+    document.getElementById('logoUpload').addEventListener('change', (event) => {
+        const file = event.target.files[0]
+        const preview = document.getElementById('logoPreview')
+        preview.replaceChildren()
+        if (!file) return
+
+        const reader = new FileReader()
+        reader.onload = () => {
+            if (typeof reader.result !== 'string') return
+            const image = document.createElement('img')
+            image.src = reader.result
+            image.alt = 'Selected logo preview'
+            preview.replaceChildren(image)
         }
-    })
-
-    document.getElementById('bgColor').addEventListener('input', (e) => {
-        if(document.getElementById('bgColorHex')){
-            document.getElementById('bgColorHex').textContent = e.target.value
-        }
-    })
-
-    // Show what the logo looks like after resizing, logo preview.
-    document.getElementById('logoUpload').addEventListener('change', (e) => {
-
-        // Get the logo file
-        const file = e.target.files[0]
-
-        /* If the file is gotten, read the file and upload the file in the div that
-        has the id "logoPreview" */ 
-        if(file){
-            const reader = new FileReader()
-            reader.onload = (e) => {
-                const preview = document.getElementById('logoPreview')
-                preview.innerHTML = `<img src="${e.target.result}" alt="Logo" class="mx-auto h-16 w-16 rounded-lg object-cover shadow-md" />`
-            }
-            reader.readAsDataURL(file)
-        }
+        reader.readAsDataURL(file)
     })
 })
 
-// Function used to send request to the backend for generating the QRcode
-async function generateQR(formData, branding) {
-
-    // Check if the input to add user's detail for generating the QRcode is empty
-    if(!formData.content || (typeof formData.content === 'string' && !formData.content.trim())){
-        const errorEl = document.getElementById('required')
-        errorEl.classList.remove('hidden')
-        errorEl.textContent = 'Please fill in all required fields'
-        return
-    }
-    
-    // Check if the email input is empty
-    if(formData.type === 'email' && !formData.content.email.trim()){
-        const errorEl = document.getElementById('required')
-        errorEl.classList.remove('hidden')
-        errorEl.textContent = 'Please fill in all email fields'
-        return
-    }
-
-    if(formData.type === 'wifi' && !formData.content.ssid.trim()){
-        const errorEl = document.getElementById('required')
-        errorEl.classList.remove('hidden')
-        errorEl.textContent = 'Please enter your wifi network'
-        return
-    }
-
-    if(formData.type === 'phone' && (!formData.content.phone.trim() || !/^\d+$/.test(formData.content.phone.trim()))){
-        const errorEl = document.getElementById('required')
-        errorEl.classList.remove('hidden')
-        errorEl.textContent = 'Please enter a valid phone number using digits only'
-        return
-    }
-
-    if(formData.type === 'phone' && formData.content.smsMode && !formData.content.message.trim()){
-        const errorEl = document.getElementById('required')
-        errorEl.classList.remove('hidden')
-        errorEl.textContent = 'Please enter an SMS message'
-        return
-    }
-  
-
-    // Packages the data from the form as an object(JSON file) to send to the backend to genearte the code
-    const payload = {...formData, branding}
-    const valueOfQR = document.getElementById('paragraph')
+function isValidWebUrl(value) {
     try {
+        const url = new URL(value.trim())
+        return ['http:', 'https:'].includes(url.protocol) &&
+            Boolean(url.hostname) &&
+            !url.username &&
+            !url.password
+    } catch {
+        return false
+    }
+}
+
+function isValidEmailAddress(value) {
+    const email = value.trim()
+    return /^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*$/.test(email)
+}
+
+function validateForm(formData, branding) {
+    if (!formData || !['url', 'email', 'phone', 'wifi', 'text'].includes(formData.type)) {
+        return 'Please choose a valid QR code content type.'
+    }
+
+    const content = formData.content
+    if (!content || (typeof content === 'string' && !content.trim())) {
+        return 'Please fill in the required field.'
+    }
+
+    if (formData.type === 'url') {
+        if (typeof content !== 'string') return 'Please enter a website URL.'
+        if (isValidEmailAddress(content)) return 'Please enter a website URL, not an email address.'
+        if (!isValidWebUrl(content)) return 'Please enter a valid website URL starting with http:// or https://.'
+    }
+
+    if (formData.type === 'email') {
+        const emailInput = document.getElementById('emailInput')
+        if (!content || typeof content !== 'object' || Array.isArray(content) || typeof content.email !== 'string') {
+            return 'Please enter an email address.'
+        }
+        if (isValidWebUrl(content.email)) return 'Please enter an email address, not a website URL.'
+        if (!content.email.trim()) return 'Please enter an email address.'
+        if (!isValidEmailAddress(content.email)) return 'Please enter a valid email address.'
+        if (!emailInput.checkValidity()) return 'Please enter a valid email address.'
+    }
+
+    if (formData.type === 'phone') {
+        if (!content || typeof content !== 'object' || Array.isArray(content) || typeof content.phone !== 'string' ||
+            !/^\d+$/.test(content.phone.trim())) {
+            return 'Please enter a valid phone number using digits only.'
+        }
+        if (content.smsMode && (typeof content.message !== 'string' || !content.message.trim())) {
+            return 'Please enter an SMS message.'
+        }
+    }
+
+    if (formData.type === 'wifi' && (!content || typeof content !== 'object' || Array.isArray(content) ||
+        typeof content.ssid !== 'string' || !content.ssid.trim())) {
+        return 'Please enter your Wi-Fi network name.'
+    }
+
+    if (formData.type === 'text' && (typeof content !== 'string' || !content.trim())) {
+        return 'Please enter the text for your QR code.'
+    }
+
+    if (!branding || !Number.isInteger(branding.size) || branding.size < 200 || branding.size > 600) {
+        return 'Image size must be a whole number between 200 and 600 pixels.'
+    }
+
+    return ''
+}
+
+function setFormControlsDisabled(disabled) {
+    document.querySelectorAll('#qrType, #dynamicFields input, #dynamicFields select, #dynamicFields textarea, #brandingPanel input')
+        .forEach((control) => {
+            control.disabled = disabled
+        })
+}
+
+function resetGenerateButton() {
+    const button = document.getElementById('generateBtn')
+    if (isGenerating) return
+    button.textContent = 'Generate QR code'
+    button.disabled = false
+    button.classList.remove('is-loading')
+}
+
+function showRequiredMessage(message) {
+    const error = document.getElementById('required')
+    error.textContent = message
+    error.hidden = false
+}
+
+function clearRequiredMessage() {
+    const error = document.getElementById('required')
+    error.textContent = ''
+    error.hidden = true
+}
+
+function readLogoAsBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => {
+            if (typeof reader.result !== 'string') {
+                reject(new Error('The selected logo could not be read.'))
+                return
+            }
+            resolve(reader.result.split(',')[1])
+        }
+        reader.onerror = () => reject(reader.error || new Error('The selected logo could not be read.'))
+        reader.readAsDataURL(file)
+    })
+}
+
+function showResultMessage(result) {
+    const status = document.getElementById('resultStatus')
+    status.classList.remove('is-error')
+    status.replaceChildren()
+
+    const summary = document.createElement('div')
+    summary.className = 'result-info'
+
+    const message = document.createElement('span')
+    message.textContent = 'QR code generated.'
+    summary.appendChild(message)
+
+    if (result.qrId) {
+        const id = document.createElement('code')
+        id.textContent = `ID: ${result.qrId}`
+        summary.appendChild(id)
+
+        const analyticsLink = document.createElement('a')
+        analyticsLink.href = '/analytics.html'
+        analyticsLink.textContent = 'View analytics'
+        summary.appendChild(analyticsLink)
+    }
+
+    status.appendChild(summary)
+}
+
+function showGenerationError(message) {
+    const status = document.getElementById('resultStatus')
+    status.textContent = message
+    status.classList.add('is-error')
+}
+
+async function generateQR(formData, branding, logoFile) {
+    const validationError = validateForm(formData, branding)
+    if (validationError) {
+        showRequiredMessage(validationError)
+        return
+    }
+
+    clearRequiredMessage()
+    const button = document.getElementById('generateBtn')
+    const status = document.getElementById('resultStatus')
+    const startedAt = Date.now()
+    const minimumDisplayTime = new Promise((resolve) => setTimeout(resolve, 2000))
+    isGenerating = true
+    button.disabled = true
+    button.classList.add('is-loading')
+    button.setAttribute('aria-busy', 'true')
+    button.textContent = 'Generating...'
+    setFormControlsDisabled(true)
+    status.textContent = ''
+    status.classList.remove('is-error')
+    showQRLoading()
+
+    try {
+        if (logoFile) {
+            branding.logo = await readLogoAsBase64(logoFile)
+        }
+
         const response = await fetch('/api/generate', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            // Turn the objects as string because you need to send a request 
-            body: JSON.stringify(payload)
+            body: JSON.stringify({...formData, branding})
         })
-
-        // Get the response from your sever as json(js object)
         const result = await response.json()
-        
-        
-        // If result is successful, display the QRcode
-        if(result.success){
-            displayQR(result.image)
-            const errorEl = document.getElementById('required')
-            errorEl.classList.add('hidden')
-            errorEl.textContent = ''
-
-            // Value of the paragraph in the display QRcode div
-            valueOfQR.textContent = 'QRcode generated!'
-            
-            // Show tracking information
-            if(result.qrId) {
-                const trackingInfo = `
-                    <p style="font-size: 0.9em; color: #999; margin-top: 10px;">
-                        📊 QR ID: <code style="background: #f0f0f0; padding: 2px 5px; border-radius: 3px;">${result.qrId}</code><br>
-                        📈 <a href="/analytics.html" style="color: #667eea; text-decoration: none;">View Analytics →</a>
-                    </p>
-                `
-                valueOfQR.innerHTML = 'QRcode generated!' + trackingInfo
-            }
-        }else{
-            console.log(result.error)                   
-            valueOfQR.textContent = 'QRcode can\'t be generated'  
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || 'The QR code could not be generated.')
         }
-    }catch(error){
-        valueOfQR.textContent = 'QR code could not be generated. Please try again.'
-    }
 
+        await minimumDisplayTime
+        displayQR(result.image)
+        showResultMessage(result)
+        button.textContent = 'Generated'
+    } catch (error) {
+        await minimumDisplayTime
+        clearQRcode()
+        showGenerationError(error.message || 'QR code could not be generated. Please try again.')
+        button.textContent = 'Try again'
+        button.disabled = false
+        console.error('Error generating QR code:', error)
+    } finally {
+        isGenerating = false
+        setFormControlsDisabled(false)
+        button.classList.remove('is-loading')
+        button.removeAttribute('aria-busy')
+        if (Date.now() - startedAt < 2000) {
+            await new Promise((resolve) => setTimeout(resolve, 2000 - (Date.now() - startedAt)))
+        }
+    }
 }
