@@ -29,7 +29,7 @@ A modern QR code generator for creating branded QR codes for URLs, email, phone 
 - HTML, CSS, and JavaScript
 - `qrcode` package for QR generation
 - `sharp` for image handling
-- SQLite database for storing QR and scan data
+- Node.js built-in SQLite database for storing QR and scan data
 - `geoip-lite` for location lookups
 
 ## Project Overview
@@ -52,6 +52,8 @@ The app is useful for:
    npm install
    ```
 
+   Node.js 22.13.0 or newer is required for the built-in SQLite module.
+
 2. Start the application:
 
    ```bash
@@ -63,6 +65,11 @@ The app is useful for:
    ```text
    http://localhost:3000
    ```
+
+QR codes and scan analytics are stored in `qr_tracking.db` in the project folder. Set
+`SQLITE_DB_PATH` to use a different local database file. This file-based database is
+for local development; deployments with an ephemeral filesystem may lose stored data
+when restarted.
 
 ## Project Structure
 

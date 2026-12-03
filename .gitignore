@@ -1,3 +1,5 @@
 node_modules/
 uploads/
 .env
+qr_tracking.db
+qr_tracking.db-*
